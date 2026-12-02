@@ -2,10 +2,10 @@
 	"name": "soulbreak",
 	"type": "module",
 	"scripts": {
-		"build": "vite build",
-		"dev": "vite",
-		"preview": "vite preview",
-		"zip": "npm run build && mkdir -p dist && zip -r dist/game.zip dist -x \"**/.DS_Store\""
+		"build": "bunx --bun vite build",
+		"dev": "bunx --bun vite",
+		"preview": "bunx --bun vite preview",
+		"zip": "bun run build && mkdir -p dist && zip -r dist/game.zip dist -x \"**/*.DS_Store\""
 	},
 	"dependencies": {
 		"kaplay": "4000.0.0-alpha.27.1"
