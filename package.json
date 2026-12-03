@@ -1,17 +1,17 @@
 {
-	"name": "soulbreak",
-	"type": "module",
-	"scripts": {
-		"build": "bunx --bun vite build",
-		"dev": "bunx --bun vite",
-		"preview": "bunx --bun vite preview",
-		"zip": "bun run build && mkdir -p dist && zip -r dist/game.zip dist -x \"**/*.DS_Store\""
-	},
-	"dependencies": {
-		"kaplay": "4000.0.0-alpha.27.1"
-	},
-	"devDependencies": {
-		"@types/node": "^26.6.11",
-		"vite": "^8.4.0"
-	}
+  "name": "soulbreak",
+  "type": "module",
+  "scripts": {
+    "build": "bunx --bun vite build",
+    "dev": "bunx --bun vite",
+    "preview": "bunx --bun vite preview",
+    "zip": "bun run build && mkdir -p dist && zip -r dist/game.zip dist -x \"**/*.DS_Store\""
+  },
+  "dependencies": {
+    "kaplay": "4000.0.0-alpha.27.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "vite": "^8.4.0"
+  }
 }
