@@ -52,6 +52,9 @@ scene("game", () => {
   const spawnrate = 4; // enemies per second
   const knockback = 4;
   const camSpeed = 3;
+  const slashReach = 380;   
+  const slashWidth = 150;  
+  const slashOffset = 75;  
   setCamScale(0.85);
   function spawnBean() {
     let randompos = offscreenPos();
@@ -100,10 +103,11 @@ scene("game", () => {
   function attack() {
     const diff = toWorld(mousePos()).sub(player.pos);
     const aimDir = diff.len() > 0 ? diff.unit() : RIGHT;
+    const perpDir = vec2(-aimDir.y, aimDir.x);
 
     const slash = player.add([
-      rect(440, 150),
-      pos(aimDir.scale(75)),
+      rect(slashReach, slashWidth),
+      pos(aimDir.scale(slashOffset)),
       rotate(aimDir.angle()),
       color(BLACK),
       opacity(0.4),
@@ -112,14 +116,20 @@ scene("game", () => {
     wait(0.12, () => destroy(slash));
 
     const kbForce = map(knockback, 1, 10, 200, 1500);
+    const enemyRadius = 28; // matches the enemy's Circle(vec2(0), 28) collider
+
     for (const enemy of get("enemy")) {
       const toEnemy = enemy.pos.sub(player.pos);
-      if (
-        toEnemy.len() <= 135 &&
-        (toEnemy.len() === 0 || toEnemy.unit().dot(aimDir) > 0.2)
-      ) {
+      const forward = toEnemy.dot(aimDir);
+      const side = Math.abs(toEnemy.dot(perpDir));
+
+      const inReach = Math.abs(forward - slashOffset) <= slashReach / 2 + enemyRadius;
+      const inWidth = side <= slashWidth / 2 + enemyRadius;
+
+      if (inReach && inWidth) {
         enemy.hp -= 2;
-        enemy.knockback = aimDir.scale(kbForce);
+        const pushDir = toEnemy.len() > 0 ? toEnemy.unit() : aimDir;
+        enemy.knockback = pushDir.scale(kbForce);
       }
     }
   }
