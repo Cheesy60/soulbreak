@@ -49,8 +49,9 @@ scene("game", () => {
   let mag = 10;
   let reltext = null;
   const enemyspeed = 120;
-  const spawnrate = 1;
+  const spawnrate = 4; // enemies per second
   const knockback = 4;
+  const camSpeed = 3;
   setCamScale(0.85);
   function spawnBean() {
     let randompos = offscreenPos();
@@ -63,15 +64,8 @@ scene("game", () => {
       health(3),
       anchor("center"),
       "enemy",
+      { knockback: vec2(0) },
     ]);
-
-    enemy.onHurt(() => {
-      enemy.color = rgb(255, 255, 255);
-      wait(0.1, () => {
-        if (enemy.exists()) enemy.color = rgb(255, 100, 100);
-      });
-    });
-
     enemy.onDeath(() => destroy(enemy));
   }
   function offscreenPos(margin = 50) {
@@ -106,39 +100,28 @@ scene("game", () => {
   function attack() {
     const diff = toWorld(mousePos()).sub(player.pos);
     const aimDir = diff.len() > 0 ? diff.unit() : RIGHT;
-    const offset = aimDir.scale(75);
-    const hit = new Set();
 
-    const slash = add([
-      rect(80, 150),
-      pos(player.pos.add(offset)),
+    const slash = player.add([
+      rect(440, 150),
+      pos(aimDir.scale(75)),
       rotate(aimDir.angle()),
       color(BLACK),
       opacity(0.4),
-      area({ shape: new Circle(vec2(0), 60) }),
-      body(),
       anchor("center"),
     ]);
-
-    // Turns the body into a true trigger so it never shoves you or enemies
-    slash.onBeforePhysicsResolve((col) => {
-      col.preventResolution();
-    });
-
-    slash.onUpdate(() => {
-      slash.pos = player.pos.add(offset);
-    });
-
-    slash.onCollide("enemy", (enemy) => {
-      if (hit.has(enemy)) return;
-      hit.add(enemy);
-
-      enemy.hp -= 2;
-      const kbForce = map(clamp(knockback, 1, 10), 1, 10, 200, 1500);
-      enemy.knockback = aimDir.scale(kbForce);
-    });
-
     wait(0.12, () => destroy(slash));
+
+    const kbForce = map(knockback, 1, 10, 200, 1500);
+    for (const enemy of get("enemy")) {
+      const toEnemy = enemy.pos.sub(player.pos);
+      if (
+        toEnemy.len() <= 135 &&
+        (toEnemy.len() === 0 || toEnemy.unit().dot(aimDir) > 0.2)
+      ) {
+        enemy.hp -= 2;
+        enemy.knockback = aimDir.scale(kbForce);
+      }
+    }
   }
   function checkmag() {
     if (mag == 0) {
@@ -181,7 +164,7 @@ scene("game", () => {
     area({ shape: new Circle(vec2(0), 30) }),
     body(),
     anchor("center"),
-    "player"
+    "player",
   ]);
   const pointer = add([
     sprite("bean"),
@@ -202,32 +185,20 @@ scene("game", () => {
       checkmag();
     }
   });
-  loop(spawnrate, spawnBean);
+  loop(1 / spawnrate, spawnBean);
   onMousePress("left", attack);
   onUpdate("enemy", (enemy) => {
-    const kb = enemy.knockback ?? vec2(0);
+    const kb = enemy.knockback;
     const diff = player.pos.sub(enemy.pos);
     const chase = diff.len() > 0 ? diff.unit().scale(enemyspeed) : vec2(0);
 
     enemy.move(kb.len() > 100 ? kb : chase.add(kb));
     enemy.knockback = kb.lerp(vec2(0), 8 * dt());
   });
-  onCollide("melee", "enemy", (slash, enemy) => {
-    if (slash.hit.has(enemy)) return;
-    slash.hit.add(enemy);
-
-    enemy.hp -= 2;
-    const pushDir = enemy.pos.sub(player.pos);
-    enemy.knockback = (pushDir.len() > 0 ? pushDir.unit() : RIGHT).scale(1200);
-  });
-on("death", "enemy", (enemy) => {
-    destroy(enemy);
-});
   onUpdate(() => {
     if ((isMouseDown() || firelock) && !firewaiting && !reloading) {
       //shoot();
     }
-    const camSpeed = 3;
     setCamPos(getCamPos().lerp(player.pos, camSpeed * dt()));
 
     pointer.pos = mousePos();
