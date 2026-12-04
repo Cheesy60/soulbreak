@@ -81,7 +81,7 @@ scene("game", () => {
     let randompos = offscreenPos();
     const enemy = add([
       sprite("bean"),
-      color(255, 100, 100),
+      color(255, 0, 0),
       pos(randompos),
       area({ shape: new Circle(vec2(0), 28) }),
       body(),
