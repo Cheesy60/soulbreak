@@ -7,6 +7,27 @@ kaplay({
 });
 
 loadSprite("bean", "sprites/bean.png");
+function spriteWiggle(amount = 1, fps = 8) {
+  let lastStep = -1;
+  let lastPos = vec2(0);
+  let lastAngle = 0;
+  return {
+    id: "spriteWiggle",
+    require: ["pos", "rotate"],
+    update() {
+      const step = Math.floor(time() * fps);
+      if (step !== lastStep) {
+        lastStep = step;
+        const nextPos = vec2(rand(-amount, amount), rand(-amount, amount));
+        const nextAngle = rand(-amount * 4, amount * 4);
+        this.pos = this.pos.sub(lastPos).add(nextPos);
+        this.angle += nextAngle - lastAngle;
+        lastPos = nextPos;
+        lastAngle = nextAngle;
+      }
+    },
+  };
+}
 function wiggle(amount = 1, fps = 8) {
   let lastStep = -1;
   const cache = [];
@@ -64,6 +85,8 @@ scene("game", () => {
       pos(randompos),
       area({ shape: new Circle(vec2(0), 28) }),
       body(),
+      rotate(),
+      spriteWiggle(2,8),
       health(3),
       anchor("center"),
       "enemy",
