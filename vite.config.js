@@ -1,6 +1,5 @@
 import { defineConfig } from "vite";
 
-import { cloudflare } from "@cloudflare/vite-plugin";
 
 const kaplayCongrats = () => {
   return {
@@ -25,5 +24,5 @@ export default defineConfig({
     sourcemap: true,
   },
   plugins: [// Disable messages removing this line
-  kaplayCongrats(), cloudflare()],
+  kaplayCongrats()],
 });
