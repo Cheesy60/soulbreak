@@ -4,14 +4,17 @@
   "scripts": {
     "build": "bunx --bun vite build",
     "dev": "bunx --bun vite",
-    "preview": "bunx --bun vite preview",
-    "zip": "bun run build && mkdir -p dist && zip -r dist/game.zip dist -x \"**/*.DS_Store\""
+    "preview": "bun run build && wrangler dev",
+    "zip": "bun run build && mkdir -p dist && zip -r dist/game.zip dist -x \"**/*.DS_Store\"",
+    "deploy": "bun run build && wrangler deploy"
   },
   "dependencies": {
     "kaplay": "4000.0.0-alpha.27.1"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
     "@types/node": "^26.6.11",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "wrangler": "^4.171.0"
   }
 }
