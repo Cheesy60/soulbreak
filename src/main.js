@@ -53,7 +53,26 @@ function wiggle(amount = 1, fps = 8) {
   };
 }
 scene("menu", () => {
-  add([pos(center()), color("#2943c4"), text("Start"), area(), "startbutton"]);
+  setCursor("none");
+  add([
+    pos((width()-0)/2,(height()-0)/2),
+    color("#2943c4"),
+    text("Start"),
+    anchor("center"),
+    area(),
+    "startbutton",
+  ]);
+  const pointer = add([
+    sprite("bean"),
+    color(0, 0, 0),
+    scale(0.2),
+    pos(),
+    anchor("center"),
+    fixed(),
+  ]);
+  onUpdate(() => {
+  pointer.pos = mousePos();
+  })
   onClick("startbutton", () => {
     go("game");
   });
@@ -219,6 +238,7 @@ scene("game", () => {
     }
   });
   loop(1 / spawnrate, spawnBean);
+  onKeyPress("escape", () => {go("menu")});
   onMousePress("left", attack);
   onUpdate("enemy", (enemy) => {
     const kb = enemy.knockback;
@@ -246,4 +266,4 @@ scene("game", () => {
     }
   });
 });
-go("game");
+go("menu");
