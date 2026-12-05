@@ -4,8 +4,20 @@ import "kaplay/global";
 kaplay({
   debugKey: "1",
   background: [161, 255, 175],
+  font: "patrick",
 });
-
+loadShader("sharp", null, `
+  vec4 frag(vec2 pos, vec2 uv, vec4 color, sampler2D tex) {
+    vec4 c = def_frag();
+    if (c.a < 0.5) discard;
+    return vec4(c.rgb, 1.0);
+  }
+`);
+loadFont("patrick", "fonts/PatrickHand-Regular.ttf", {
+  size: 64,
+});
+const _text = text;
+window.text = (str, opt) => _text(str, { letterSpacing: 3, ...opt });
 loadSprite("bean", "sprites/bean.png");
 function spriteWiggle(amount = 1, fps = 8) {
   let lastStep = -1;
@@ -35,6 +47,7 @@ function wiggle(amount = 1, fps = 8) {
     id: "wiggle",
     require: ["text"],
     add() {
+      this.use(shader("sharp"));
       this.textTransform = (idx) => {
         const step = Math.floor(time() * fps);
         if (step !== lastStep) {
@@ -54,13 +67,23 @@ function wiggle(amount = 1, fps = 8) {
 }
 scene("menu", () => {
   setCursor("none");
-  add([
-    pos((width()-0)/2,(height()-0)/2),
-    color("#2943c4"),
-    text("Start"),
+  const startbutton = add([
+    color(WHITE),
+    outline(3),
+    rect(160,80, {radius: 5}),
+    scale(1),
+    pos((width()-0)/2,(height()-200)/2),
     anchor("center"),
     area(),
+    rotate(),
+    spriteWiggle(0.1,10),
     "startbutton",
+  ]);
+  startbutton.add([
+    text("Start"),
+    color(BLACK),
+    anchor("center"),
+    wiggle()
   ]);
   const pointer = add([
     sprite("bean"),
@@ -76,6 +99,14 @@ scene("menu", () => {
   onClick("startbutton", () => {
     go("game");
   });
+  startbutton.onHover(() => {
+    startbutton.color = rgb(96, 185, 245);
+    startbutton.scale = vec2(1.05);
+  })
+  startbutton.onHoverEnd(() => {
+    startbutton.color = WHITE;
+    startbutton.scale = vec2(1);
+  })
 });
 scene("game", () => {
   const playerspeed = 400;
